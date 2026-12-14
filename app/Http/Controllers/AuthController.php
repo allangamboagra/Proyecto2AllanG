@@ -31,16 +31,16 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:150'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'El correo es obligatorio.',
-            'email.email' => 'Escribe un correo válido.',
-            'password.required' => 'La contraseña es obligatoria.',
+            'email.required' => 'Escriba el correo y la contraseña.',
+            'email.email' => 'Escriba un correo válido.',
+            'password.required' => 'Escriba el correo y la contraseña.',
         ]);
 
         $resultado = $this->auth->intentar($datos['email'], $datos['password']);
 
         if ($resultado['estado'] !== 'ok') {
             $mensaje = match ($resultado['estado']) {
-                'bloqueada' => 'La cuenta está bloqueada temporalmente. Intenta más tarde.',
+                'bloqueada' => 'La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente más tarde.',
                 'inactiva' => 'La cuenta está inactiva.',
                 default => 'Correo o contraseña incorrectos.',
             };

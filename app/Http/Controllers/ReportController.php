@@ -134,7 +134,7 @@ class ReportController extends Controller
                     $p->equipment->pluck('code')->implode(', '),
                     $p->start_date->format('Y-m-d'),
                     $p->end_date->format('Y-m-d'),
-                    $p->equipment->map(fn ($e) => $e->pivot->return_date)->filter()->max(),
+                    $p->equipment->map(fn ($e) => $e->pivot->return_date)->filter()->max()?->format('Y-m-d'),
                 ],
             ],
         };

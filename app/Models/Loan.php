@@ -60,6 +60,7 @@ class Loan extends Model
     public function equipment(): BelongsToMany
     {
         return $this->belongsToMany(Equipment::class, 'loan_items')
-            ->withPivot('return_date');
+            ->withPivot('return_date')
+            ->withCasts(['return_date' => 'date']);
     }
 }

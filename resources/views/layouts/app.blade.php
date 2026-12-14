@@ -10,6 +10,7 @@
 <body>
 @php
     $rol = auth()->user()->role->name;
+    $nombreRol = $rol === 'admin' ? 'Administrador' : 'Operador';
     // Igual que el Proyecto 1: cada rol ve solo sus opciones. Ocultar no reemplaza la validación en las rutas.
     $opciones = $rol === 'admin'
         ? ['Préstamos' => 'prestamos.index', 'Usuarios' => 'usuarios.index', 'Categorías' => 'categorias.index', 'Equipos' => 'equipos.index', 'Reportes' => 'reportes.index']
@@ -23,12 +24,17 @@
                 <a class="nav-link {{ request()->routeIs(str_replace('.index', '.*', $ruta)) ? 'activo' : '' }}" href="{{ route($ruta) }}">{{ $nombre }}</a>
             @endforeach
         </nav>
+
         <div class="menu-usuario text-center">
-            <div>{{ auth()->user()->name }}</div>
-            <small>{{ ucfirst($rol) }}</small>
+            @if ($rol === 'admin')
+                <a href="{{ route('configuracion.edit') }}" class="btn btn-outline-light btn-sm mb-3">Configurar días</a>
+            @endif
+
+            <div class="font-weight-bold">{{ auth()->user()->name }}</div>
+            <div>{{ $nombreRol }}</div>
             <form method="POST" action="{{ route('logout') }}" class="mt-2">
                 @csrf
-                <button class="btn btn-sm btn-outline-light" type="submit">Cerrar sesión</button>
+                <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
             </form>
         </div>
     </aside>
