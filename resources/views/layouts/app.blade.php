@@ -8,17 +8,24 @@
     <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
 </head>
 <body>
+@php
+    $rol = auth()->user()->role->name;
+    // Igual que el Proyecto 1: cada rol ve solo sus opciones. Ocultar no reemplaza la validación en las rutas.
+    $opciones = $rol === 'admin'
+        ? ['Préstamos' => 'prestamos.index', 'Usuarios' => 'usuarios.index', 'Categorías' => 'categorias.index', 'Equipos' => 'equipos.index', 'Reportes' => 'reportes.index']
+        : ['Préstamos' => 'prestamos.index', 'Equipos' => 'equipos.index'];
+@endphp
 <div class="app">
     <aside class="menu">
-        <div class="menu-marca">SIGEL</div>
+        <div class="menu-marca">Administrador de inventario</div>
         <nav class="nav flex-column">
-            <a class="nav-link {{ request()->routeIs('inicio') ? 'activo' : '' }}" href="{{ route('inicio') }}">Inicio</a>
-            <a class="nav-link {{ request()->routeIs('equipos.*') ? 'activo' : '' }}" href="{{ route('equipos.index') }}">Equipos</a>
-            <a class="nav-link {{ request()->routeIs('prestamos.*') ? 'activo' : '' }}" href="{{ route('prestamos.index') }}">Préstamos</a>
+            @foreach ($opciones as $nombre => $ruta)
+                <a class="nav-link {{ request()->routeIs(str_replace('.index', '.*', $ruta)) ? 'activo' : '' }}" href="{{ route($ruta) }}">{{ $nombre }}</a>
+            @endforeach
         </nav>
-        <div class="menu-usuario">
+        <div class="menu-usuario text-center">
             <div>{{ auth()->user()->name }}</div>
-            <small>{{ auth()->user()->role->name }}</small>
+            <small>{{ ucfirst($rol) }}</small>
             <form method="POST" action="{{ route('logout') }}" class="mt-2">
                 @csrf
                 <button class="btn btn-sm btn-outline-light" type="submit">Cerrar sesión</button>

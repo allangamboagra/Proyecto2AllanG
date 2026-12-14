@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EquipmentImageController;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -45,5 +49,31 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('equipment')->name('equipos.imagenes.store');
         Route::delete('/imagenes/{image}', [EquipmentImageController::class, 'destroy'])
             ->whereNumber('image')->name('equipos.imagenes.destroy');
+
+        Route::get('/usuarios', [UserController::class, 'index'])->name('usuarios.index');
+        Route::get('/usuarios/nuevo', [UserController::class, 'create'])->name('usuarios.create');
+        Route::post('/usuarios', [UserController::class, 'store'])->name('usuarios.store');
+        Route::get('/usuarios/{user}/editar', [UserController::class, 'edit'])
+            ->whereNumber('user')->name('usuarios.edit');
+        Route::put('/usuarios/{user}', [UserController::class, 'update'])
+            ->whereNumber('user')->name('usuarios.update');
+        Route::delete('/usuarios/{user}', [UserController::class, 'destroy'])
+            ->whereNumber('user')->name('usuarios.destroy');
+
+        Route::get('/categorias', [CategoryController::class, 'index'])->name('categorias.index');
+        Route::get('/categorias/nueva', [CategoryController::class, 'create'])->name('categorias.create');
+        Route::post('/categorias', [CategoryController::class, 'store'])->name('categorias.store');
+        Route::get('/categorias/{category}/editar', [CategoryController::class, 'edit'])
+            ->whereNumber('category')->name('categorias.edit');
+        Route::put('/categorias/{category}', [CategoryController::class, 'update'])
+            ->whereNumber('category')->name('categorias.update');
+        Route::delete('/categorias/{category}', [CategoryController::class, 'destroy'])
+            ->whereNumber('category')->name('categorias.destroy');
+
+        Route::get('/configuracion', [SettingController::class, 'edit'])->name('configuracion.edit');
+        Route::put('/configuracion', [SettingController::class, 'update'])->name('configuracion.update');
+
+        Route::get('/reportes', [ReportController::class, 'index'])->name('reportes.index');
+        Route::get('/reportes/csv', [ReportController::class, 'csv'])->name('reportes.csv');
     });
 });
