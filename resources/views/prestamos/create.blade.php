@@ -12,7 +12,7 @@
             <div class="form-group col-md-6">
                 <label for="inicio">Fecha de inicio</label>
                 <input id="inicio" type="date" name="inicio" class="form-control" required
-                       min="{{ $minimo }}" max="{{ $maximo }}" value="{{ old('inicio') }}">
+                       min="{{ $minimo }}" max="{{ $maximo }}" value="{{ old('inicio', $inicio) }}">
             </div>
             <div class="form-group col-md-6">
                 <label for="fin">Fecha de fin</label>
@@ -27,7 +27,7 @@
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="equipos[]"
                            id="equipo-{{ $equipo->id }}" value="{{ $equipo->id }}"
-                           @checked(in_array($equipo->id, old('equipos', [])))>
+                           @checked(in_array($equipo->id, old('equipos', $seleccion)))>
                     <label class="form-check-label" for="equipo-{{ $equipo->id }}">
                         {{ $equipo->code }} · {{ $equipo->name }} ({{ $equipo->category?->name }})
                     </label>

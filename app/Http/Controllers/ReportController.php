@@ -13,9 +13,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ReportController extends Controller
 {
     private const REPORTES = [
+        'uso' => 'Dispositivos de mayor uso',
+        'usuario' => 'Dispositivos reservados por usuario',
         'devueltos' => 'Préstamos devueltos',
-        'uso' => 'Equipos más usados',
-        'usuario' => 'Reservas por usuario',
     ];
 
     /**
@@ -70,9 +70,9 @@ class ReportController extends Controller
 
     private function reporte(Request $request): string
     {
-        $reporte = (string) $request->query('reporte', 'devueltos');
+        $reporte = (string) $request->query('reporte', 'uso');
 
-        return array_key_exists($reporte, self::REPORTES) ? $reporte : 'devueltos';
+        return array_key_exists($reporte, self::REPORTES) ? $reporte : 'uso';
     }
 
     /**
@@ -102,23 +102,28 @@ class ReportController extends Controller
                     ->groupBy('e.id', 'e.code', 'e.name')
                     ->orderByDesc('total')
                     ->orderBy('e.code'),
-                'columnas' => ['Código', 'Nombre', 'Reservas'],
+                'columnas' => ['Código', 'Nombre', 'Solicitudes'],
                 'fila' => fn ($r) => [$r->code, $r->name, $r->total],
             ],
             'usuario' => $base + [
-                'query' => Loan::with(['user', 'equipment'])
-                    ->whereBetween('start_date', [$inicio, $fin])
-                    ->when($usuarioId, fn ($q) => $q->where('user_id', $usuarioId))
-                    ->orderBy('start_date')
-                    ->orderBy('id'),
-                'columnas' => ['ID', 'Solicitante', 'Equipos', 'Fecha de inicio', 'Fecha de fin', 'Estado'],
-                'fila' => fn (Loan $p) => [
-                    $p->id,
-                    $p->user->name,
-                    $p->equipment->pluck('code')->implode(', '),
-                    $p->start_date->format('Y-m-d'),
-                    $p->end_date->format('Y-m-d'),
-                    ucfirst($p->status),
+                'query' => DB::table('loan_items as li')
+                    ->join('loans as l', 'l.id', '=', 'li.loan_id')
+                    ->join('users as u', 'u.id', '=', 'l.user_id')
+                    ->join('equipment as e', 'e.id', '=', 'li.equipment_id')
+                    ->whereBetween('l.start_date', [$inicio, $fin])
+                    ->when($usuarioId, fn ($q) => $q->where('l.user_id', $usuarioId))
+                    ->select('u.name as usuario', 'e.code', 'e.name as equipo', 'l.start_date', 'l.end_date', 'l.status')
+                    ->orderBy('u.name')
+                    ->orderBy('l.start_date')
+                    ->orderBy('e.code'),
+                'columnas' => ['Usuario', 'Código', 'Equipo', 'Fecha de inicio', 'Fecha de fin', 'Estado'],
+                'fila' => fn ($r) => [
+                    $r->usuario,
+                    $r->code,
+                    $r->equipo,
+                    $r->start_date,
+                    $r->end_date,
+                    ucfirst($r->status),
                 ],
             ],
             default => $base + [

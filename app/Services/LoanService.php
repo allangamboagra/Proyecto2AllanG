@@ -26,7 +26,7 @@ class LoanService
     /**
      * Estados que todavía ocupan el equipo para el traslape de fechas.
      */
-    private const ESTADOS_ACTIVOS = [Loan::SOLICITADO, Loan::APROBADO, Loan::ENTREGADO];
+    public const ESTADOS_ACTIVOS = [Loan::SOLICITADO, Loan::APROBADO, Loan::ENTREGADO];
 
     /**
      * Crea una solicitud de préstamo con uno o más equipos.

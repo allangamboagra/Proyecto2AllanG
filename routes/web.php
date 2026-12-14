@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EquipmentImageController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +30,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/prestamos', [LoanController::class, 'index'])->name('prestamos.index');
     Route::get('/prestamos/{loan}', [LoanController::class, 'show'])
         ->whereNumber('loan')->name('prestamos.show');
+
+    Route::get('/calendario', [CalendarioController::class, 'index'])->name('calendario.index');
 
     Route::middleware('rol:operador')->group(function () {
         Route::get('/prestamos/nuevo', [LoanController::class, 'create'])->name('prestamos.create');
@@ -69,6 +73,16 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('category')->name('categorias.update');
         Route::delete('/categorias/{category}', [CategoryController::class, 'destroy'])
             ->whereNumber('category')->name('categorias.destroy');
+
+        Route::get('/proveedores', [SupplierController::class, 'index'])->name('proveedores.index');
+        Route::get('/proveedores/nuevo', [SupplierController::class, 'create'])->name('proveedores.create');
+        Route::post('/proveedores', [SupplierController::class, 'store'])->name('proveedores.store');
+        Route::get('/proveedores/{supplier}/editar', [SupplierController::class, 'edit'])
+            ->whereNumber('supplier')->name('proveedores.edit');
+        Route::put('/proveedores/{supplier}', [SupplierController::class, 'update'])
+            ->whereNumber('supplier')->name('proveedores.update');
+        Route::delete('/proveedores/{supplier}', [SupplierController::class, 'destroy'])
+            ->whereNumber('supplier')->name('proveedores.destroy');
 
         Route::get('/configuracion', [SettingController::class, 'edit'])->name('configuracion.edit');
         Route::put('/configuracion', [SettingController::class, 'update'])->name('configuracion.update');

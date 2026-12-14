@@ -50,9 +50,14 @@ class LoanController extends Controller
     /**
      * Formulario de solicitud: solo muestra equipos disponibles.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
         $hoy = Carbon::today();
+        $equipoPreseleccionado = $request->integer('equipo') ?: null;
+        $inicio = $request->query('inicio');
+        $fechaInicio = is_string($inicio) ? Carbon::createFromFormat('!Y-m-d', $inicio) : false;
+        $inicioValido = ($fechaInicio !== false && $fechaInicio->format('Y-m-d') === $inicio) ? $inicio : null;
+
         $maxAnticipacion = (int) (Setting::find('anticipacion_max_dias')?->value ?? 30);
 
         return view('prestamos.create', [
@@ -60,6 +65,8 @@ class LoanController extends Controller
                 ->where('status', Equipment::DISPONIBLE)
                 ->orderBy('code')
                 ->get(),
+            'seleccion' => $equipoPreseleccionado ? [$equipoPreseleccionado] : [],
+            'inicio' => $inicioValido,
             'minimo' => $hoy->toDateString(),
             'maximo' => $hoy->copy()->addDays($maxAnticipacion)->toDateString(),
         ]);

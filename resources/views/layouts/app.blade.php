@@ -13,8 +13,8 @@
     $nombreRol = $rol === 'admin' ? 'Administrador' : 'Operador';
     // Igual que el Proyecto 1: cada rol ve solo sus opciones. Ocultar no reemplaza la validación en las rutas.
     $opciones = $rol === 'admin'
-        ? ['Préstamos' => 'prestamos.index', 'Usuarios' => 'usuarios.index', 'Categorías' => 'categorias.index', 'Equipos' => 'equipos.index', 'Reportes' => 'reportes.index']
-        : ['Préstamos' => 'prestamos.index', 'Equipos' => 'equipos.index'];
+        ? ['Préstamos' => 'prestamos.index', 'Calendario' => 'calendario.index', 'Usuarios' => 'usuarios.index', 'Categorías' => 'categorias.index', 'Equipos' => 'equipos.index', 'Proveedores' => 'proveedores.index', 'Reportes' => 'reportes.index']
+        : ['Préstamos' => 'prestamos.index', 'Calendario' => 'calendario.index', 'Equipos' => 'equipos.index'];
 @endphp
 <div class="app">
     <aside class="menu">
