@@ -34,11 +34,15 @@ class CalendarioController extends Controller
 
     private function fechaValida(mixed $valor): ?Carbon
     {
-        if (! is_string($valor)) {
+        if (! is_string($valor) || $valor === '') {
             return null;
         }
 
-        $fecha = Carbon::createFromFormat('!Y-m-d', $valor);
+        try {
+            $fecha = Carbon::createFromFormat('!Y-m-d', $valor);
+        } catch (\Throwable) {
+            return null;
+        }
 
         return ($fecha !== false && $fecha->format('Y-m-d') === $valor) ? $fecha : null;
     }

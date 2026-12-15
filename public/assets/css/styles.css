@@ -94,3 +94,8 @@ body {
   color: #fff;
   border-color: var(--verde-oscuro);
 }
+
+/* Pestañas de reportes en el verde del proyecto */
+.nav-pills .nav-link { color: var(--verde); }
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link { background-color: var(--verde); color: #fff; }

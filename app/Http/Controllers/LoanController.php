@@ -54,9 +54,7 @@ class LoanController extends Controller
     {
         $hoy = Carbon::today();
         $equipoPreseleccionado = $request->integer('equipo') ?: null;
-        $inicio = $request->query('inicio');
-        $fechaInicio = is_string($inicio) ? Carbon::createFromFormat('!Y-m-d', $inicio) : false;
-        $inicioValido = ($fechaInicio !== false && $fechaInicio->format('Y-m-d') === $inicio) ? $inicio : null;
+        $inicioValido = $this->fechaValida($request->query('inicio'))?->toDateString();
 
         $maxAnticipacion = (int) (Setting::find('anticipacion_max_dias')?->value ?? 30);
 
@@ -132,5 +130,23 @@ class LoanController extends Controller
         }
 
         return redirect()->route('prestamos.show', $loan)->with('ok', 'Estado actualizado.');
+    }
+
+    /**
+     * Convierte Y-m-d en fecha; devuelve null si está vacía o no es una fecha real.
+     */
+    private function fechaValida(mixed $valor): ?Carbon
+    {
+        if (! is_string($valor) || $valor === '') {
+            return null;
+        }
+
+        try {
+            $fecha = Carbon::createFromFormat('!Y-m-d', $valor);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return ($fecha !== false && $fecha->format('Y-m-d') === $valor) ? $fecha : null;
     }
 }

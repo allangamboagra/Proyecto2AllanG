@@ -15,7 +15,6 @@ class ReportController extends Controller
     private const REPORTES = [
         'uso' => 'Dispositivos de mayor uso',
         'usuario' => 'Dispositivos reservados por usuario',
-        'devueltos' => 'Préstamos devueltos',
     ];
 
     /**
@@ -126,22 +125,6 @@ class ReportController extends Controller
                     ucfirst($r->status),
                 ],
             ],
-            default => $base + [
-                'query' => Loan::with(['user', 'equipment'])
-                    ->where('status', Loan::DEVUELTO)
-                    ->whereBetween('start_date', [$inicio, $fin])
-                    ->orderByDesc('end_date')
-                    ->orderByDesc('id'),
-                'columnas' => ['ID', 'Solicitante', 'Equipos', 'Fecha de inicio', 'Fecha de fin', 'Fecha de devolución'],
-                'fila' => fn (Loan $p) => [
-                    $p->id,
-                    $p->user->name,
-                    $p->equipment->pluck('code')->implode(', '),
-                    $p->start_date->format('Y-m-d'),
-                    $p->end_date->format('Y-m-d'),
-                    $p->equipment->map(fn ($e) => $e->pivot->return_date)->filter()->max()?->format('Y-m-d'),
-                ],
-            ],
         };
     }
 
@@ -153,21 +136,31 @@ class ReportController extends Controller
     private function fechas(Request $request): array
     {
         $hoy = Carbon::today();
-        $desde = Carbon::createFromFormat('!Y-m-d', (string) $request->query('desde'));
-        $hasta = Carbon::createFromFormat('!Y-m-d', (string) $request->query('hasta'));
-
-        if ($desde === false) {
-            $desde = $hoy->copy()->startOfMonth();
-        }
-
-        if ($hasta === false) {
-            $hasta = $hoy->copy();
-        }
+        $desde = $this->fechaValida($request->query('desde')) ?? $hoy->copy()->startOfMonth();
+        $hasta = $this->fechaValida($request->query('hasta')) ?? $hoy->copy();
 
         if ($hasta->lt($desde)) {
             [$desde, $hasta] = [$hasta, $desde];
         }
 
         return [$desde, $hasta];
+    }
+
+    /**
+     * Convierte Y-m-d en fecha; devuelve null si está vacía o no es una fecha real.
+     */
+    private function fechaValida(mixed $valor): ?Carbon
+    {
+        if (! is_string($valor) || $valor === '') {
+            return null;
+        }
+
+        try {
+            $fecha = Carbon::createFromFormat('!Y-m-d', $valor);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return ($fecha !== false && $fecha->format('Y-m-d') === $valor) ? $fecha : null;
     }
 }
