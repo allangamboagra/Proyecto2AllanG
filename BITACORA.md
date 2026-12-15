@@ -139,13 +139,17 @@ Esta bitácora documenta las decisiones tomadas al migrar SIGEL del Proyecto 1 (
 
 **Motivo.** Mantiene el aspecto visual del Proyecto 1 y no necesita compilación ni Node.js.
 
-## 13. Paginación y preferencias
+## 13. Preferencias en cookie
 
-**Problema.** Guardar la cantidad de filas por página que elige el usuario.
+**Problema.** Guardar la cantidad de filas por página que elige el usuario, con la validación que pide la sección 5.1 del enunciado.
 
-**Decisión temporal.** Se usa un parámetro en la URL (`?por_pagina=`), con los valores 5, 10, 25 y 50, en el listado de equipos.
+**Alternativas.** Dejar el parámetro en la URL, guardar la preferencia en la sesión o guardarla en una cookie.
 
-**Pendiente.** La sección 5.1 pide una cookie de preferencias leída por un middleware que la valida contra una lista blanca. Ese cambio sigue pendiente.
+**Decisión.** Una cookie `sigel_preferencias` leída por el middleware `PreferenciasCookie`. Solo acepta los valores 5, 10, 25 y 50; cualquier otro se ignora y se usa 10. La cookie se crea cuando la URL trae `?por_pagina=` con un valor válido. Dura 30 días, es `HttpOnly` y usa `SameSite=Lax`. Laravel la cifra automáticamente.
+
+**Motivo.** Es lo que pide la sección 5.1 (middleware que lee la cookie y la valida contra una lista blanca). Además, la preferencia se mantiene entre visitas sin depender de la URL.
+
+**Consecuencia.** El listado de equipos toma la cantidad de filas del middleware y no de la URL directamente. La misma validación aplica a la URL y a la cookie.
 
 ## 14. Reportes
 

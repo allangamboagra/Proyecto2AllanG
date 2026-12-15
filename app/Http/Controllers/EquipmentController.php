@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\PreferenciasCookie;
 use App\Http\Requests\EquipmentRequest;
 use App\Models\Category;
 use App\Models\Equipment;
@@ -13,19 +14,13 @@ use Illuminate\Support\Facades\DB;
 
 class EquipmentController extends Controller
 {
-    private const OPCIONES_POR_PAGINA = [5, 10, 25, 50];
-
     /**
      * Lista los equipos con búsqueda por código o nombre y paginación.
      */
     public function index(Request $request): View
     {
         $buscar = trim((string) $request->query('buscar', ''));
-        $porPagina = (int) $request->query('por_pagina', 10);
-
-        if (! in_array($porPagina, self::OPCIONES_POR_PAGINA, true)) {
-            $porPagina = 10;
-        }
+        $porPagina = PreferenciasCookie::porPagina($request);
 
         $equipos = Equipment::with('category')
             ->when($buscar !== '', function ($consulta) use ($buscar) {
