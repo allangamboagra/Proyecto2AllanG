@@ -1,59 +1,135 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIGEL v2: gestión de préstamos de equipos de laboratorio
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web en Laravel 12 con el patrón MVC. Es la migración del Proyecto 1 (PHP puro y MySQL) y agrega el calendario de disponibilidad, la gestión de proveedores y dos reportes.
 
-## About Laravel
+## Requisitos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2 o superior con las extensiones de Laravel (XAMPP las incluye).
+- Composer 2.
+- MySQL o MariaDB. En XAMPP, el servidor MySQL debe estar encendido (puerto 3306).
+- Git.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+No necesita Node.js ni npm. Bootstrap 4.5.2 se carga desde un CDN.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalación
 
-## Learning Laravel
+1. Clona el repositorio y cambia a `main`:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+   ```bash
+   git clone https://github.com/allangamboagra/Proyecto2AllanG.git
+   cd Proyecto2AllanG
+   git checkout main
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. Instala las dependencias de PHP:
 
-## Laravel Sponsors
+   ```bash
+   composer install
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. Crea el archivo de entorno y genera la clave de la aplicación:
 
-### Premium Partners
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+4. Abre `.env` y revisa estos valores:
+   - `DB_DATABASE`: nombre de la base de datos que vas a crear.
+   - `DB_USERNAME` y `DB_PASSWORD`: credenciales de MySQL. En XAMPP, el usuario por defecto es `root` sin contraseña.
+   - `APP_URL`: `http://127.0.0.1:8000`.
 
-## Contributing
+5. Crea una base de datos vacía con el nombre de `DB_DATABASE` (desde phpMyAdmin o la consola de MySQL).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+6. Ejecuta las migraciones y los datos de prueba:
 
-## Code of Conduct
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+7. Levanta el servidor:
 
-## Security Vulnerabilities
+   ```bash
+   php artisan serve
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   Abre `http://127.0.0.1:8000/login` en el navegador.
 
-## License
+## Usuarios de prueba
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Estos usuarios se crean con `php artisan db:seed`. Son solo para desarrollo: cambia las contraseñas antes de publicar la aplicación.
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | admin@sigel.test | Admin12345 |
+| Operador | operador@sigel.test | Operador12345 |
+
+## Permisos por rol
+
+| Función | Administrador | Operador |
+| --- | :---: | :---: |
+| Ver préstamos y equipos | Sí | Sí |
+| Crear solicitudes de préstamo y cambiar su estado | No | Sí |
+| Crear, editar y eliminar equipos y sus fotos | Sí | No |
+| Calendario de disponibilidad (solo lectura) | Sí | Sí |
+| Reservar desde una celda libre del calendario | No | Sí |
+| Usuarios, categorías, proveedores | Sí | No |
+| Configuración de días de anticipación | Sí | No |
+| Reportes (CSV e impresión) | Sí | No |
+
+Los permisos se validan en el servidor en cada ruta con el middleware `rol`. Ocultar opciones en el menú no es el control de acceso.
+
+## Configuración
+
+Las variables principales de `.env` son:
+
+- `APP_URL`, `DB_*`: dirección de la aplicación y conexión a MySQL.
+- `SESSION_DRIVER=database`, `SESSION_LIFETIME=30`, `SESSION_EXPIRE_ON_CLOSE=true`: sesión por base de datos, con expiración por inactividad y al cerrar el navegador.
+- `QUEUE_CONNECTION=database`: cola de trabajos guardada en la base de datos.
+- `CACHE_STORE=database`: caché en la base de datos.
+
+El archivo `.env` contiene secretos y no se sube al repositorio. El archivo `.env.example` sí se sube.
+
+## Tarea programada y cola de trabajos
+
+Para que la aplicación procese los eventos y las tareas programadas, deja estos dos comandos corriendo en terminales separadas:
+
+```bash
+php artisan schedule:work
+php artisan queue:work
+```
+
+Si cambias el código y algo no se refleja, limpia las cachés:
+
+```bash
+php artisan route:clear
+php artisan view:clear
+php artisan config:clear
+```
+
+## Estructura del proyecto
+
+- `app/Http/Controllers`: reciben la petición, llaman a un servicio y devuelven una vista o una redirección.
+- `app/Http/Requests`: validación de formularios, con mensajes en español.
+- `app/Http/Middleware`: control de roles y restauración de la sesión con "Recordarme".
+- `app/Services`: reglas de negocio de préstamos, autenticación y calendario.
+- `app/Models`: modelos Eloquent con sus relaciones.
+- `database/migrations` y `database/seeders`: estructura de la base de datos y datos de prueba.
+- `resources/views`: vistas Blade, el layout y el componente del calendario.
+- `routes/web.php`: rutas con nombre, agrupadas por rol.
+- `public/assets/css/styles.css`: estilos del proyecto.
+
+Las fotos de los equipos se guardan en el disco local de Laravel, fuera de `public/`, y se sirven solo a usuarios autenticados.
+
+## Seguridad
+
+- Las contraseñas se guardan con hash bcrypt.
+- Todos los formularios llevan token CSRF.
+- Las vistas escapan la salida automáticamente con Blade.
+- Las fotos se validan por tipo y tamaño, y se les asigna un nombre generado.
+- El bloqueo de cuenta ocurre tras 10 intentos fallidos durante 15 minutos.
+
+## Documentación de decisiones
+
+Las decisiones de diseño, con sus alternativas y motivos, están en [BITACORA.md](BITACORA.md).
