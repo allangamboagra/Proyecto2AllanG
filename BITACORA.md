@@ -79,7 +79,7 @@ Esta bitácora documenta las decisiones tomadas al migrar SIGEL del Proyecto 1 (
 
 **Motivo.** La sección 6.2 del enunciado pide controladores delgados y reglas centralizadas. Un servicio se puede llamar desde un controlador y desde una tarea programada, sin duplicar código.
 
-**Consecuencia.** La consulta de reportes todavía está en `ReportController`. Es una excepción pendiente de corregir.
+**Consecuencia.** Los controladores solo reciben la petición, validan con clases de solicitud, delegan en servicios y responden. No contienen consultas con condiciones, reglas de negocio, manejo de archivos ni lectura de fechas.
 
 ## 7. Transiciones de estado y cancelación
 
@@ -162,7 +162,7 @@ Esta bitácora documenta las decisiones tomadas al migrar SIGEL del Proyecto 1 (
 
 Ambos tienen filtro de fechas, paginación, impresión y exportación a CSV con `fputcsv()` y BOM UTF-8. El reporte de préstamos devueltos del Proyecto 1 se quitó porque el Proyecto 1 solo pedía el reporte de equipos más prestados por rango de fechas.
 
-**Pendiente.** La consulta está en el controlador. La sección 6.2 pide moverla a un servicio.
+**Resuelto.** La consulta, las fechas y la exportación CSV están en `ReporteService`. Las búsquedas de los listados son *scopes* de los modelos.
 
 ## 15. Proveedores
 

@@ -56,4 +56,19 @@ class Equipment extends Model
             ->withPivot('return_date')
             ->withCasts(['return_date' => 'date']);
     }
+
+    public function scopeBuscar($query, string $buscar)
+    {
+        $buscar = trim($buscar);
+
+        if ($buscar === '') {
+            return $query;
+        }
+
+        $patron = '%'.addcslashes($buscar, '%_\\').'%';
+
+        return $query->where(function ($q) use ($patron) {
+            $q->where('code', 'like', $patron)->orWhere('name', 'like', $patron);
+        });
+    }
 }

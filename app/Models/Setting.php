@@ -26,4 +26,17 @@ class Setting extends Model
         'key',
         'value',
     ];
+
+    /**
+     * Días de anticipación máxima para reservar (30 si no está configurado).
+     */
+    public static function anticipacion(): int
+    {
+        return (int) (static::find('anticipacion_max_dias')?->value ?? 30);
+    }
+
+    public static function guardarAnticipacion(int $dias): void
+    {
+        static::updateOrCreate(['key' => 'anticipacion_max_dias'], ['value' => (string) $dias]);
+    }
 }

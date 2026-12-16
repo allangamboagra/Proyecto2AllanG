@@ -85,9 +85,11 @@ Los permisos se validan en el servidor en cada ruta con el middleware `rol`. Ocu
 Las variables principales de `.env` son:
 
 - `APP_URL`, `DB_*`: dirección de la aplicación y conexión a MySQL.
-- `SESSION_DRIVER=database`, `SESSION_LIFETIME=30`, `SESSION_EXPIRE_ON_CLOSE=true`: sesión por base de datos, con expiración por inactividad y al cerrar el navegador.
+- `SESSION_DRIVER=database`, `SESSION_LIFETIME=30` (en minutos), `SESSION_EXPIRE_ON_CLOSE=true`: sesión por base de datos, con expiración por inactividad y al cerrar el navegador.
 - `QUEUE_CONNECTION=database`: cola de trabajos guardada en la base de datos.
 - `CACHE_STORE=database`: caché en la base de datos.
+
+La cookie `sigel_preferencias` guarda la cantidad de filas por página del listado de equipos (5, 10, 25 o 50). Dura 30 días y solo acepta esos valores; cualquier otro se ignora.
 
 El archivo `.env` contiene secretos y no se sube al repositorio. El archivo `.env.example` sí se sube.
 
@@ -113,7 +115,7 @@ php artisan config:clear
 - `app/Http/Controllers`: reciben la petición, llaman a un servicio y devuelven una vista o una redirección.
 - `app/Http/Requests`: validación de formularios, con mensajes en español.
 - `app/Http/Middleware`: control de roles y restauración de la sesión con "Recordarme".
-- `app/Services`: reglas de negocio de préstamos, autenticación y calendario.
+- `app/Services`: reglas de negocio de préstamos, calendario, reportes, fotos de equipos, usuarios y autenticación, además de `FechaService` para validar fechas.
 - `app/Models`: modelos Eloquent con sus relaciones.
 - `database/migrations` y `database/seeders`: estructura de la base de datos y datos de prueba.
 - `resources/views`: vistas Blade, el layout y el componente del calendario.

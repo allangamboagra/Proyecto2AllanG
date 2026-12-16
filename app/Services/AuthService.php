@@ -158,4 +158,16 @@ class AuthService
     {
         Cookie::queue(Cookie::forget(self::COOKIE_RECORDARME));
     }
+
+    /**
+     * Mensaje para mostrar cuando el inicio de sesión falla.
+     */
+    public function mensajeFallo(string $estado): string
+    {
+        return match ($estado) {
+            'bloqueada' => 'La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente más tarde.',
+            'inactiva' => 'La cuenta está inactiva.',
+            default => 'Correo o contraseña incorrectos.',
+        };
+    }
 }

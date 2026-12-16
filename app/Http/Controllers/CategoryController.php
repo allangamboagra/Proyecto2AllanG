@@ -18,7 +18,7 @@ class CategoryController extends Controller
         $buscar = trim((string) $request->query('buscar', ''));
 
         $categorias = Category::query()
-            ->when($buscar !== '', fn ($consulta) => $consulta->where('name', 'like', '%'.addcslashes($buscar, '%_\\').'%'))
+            ->buscar($buscar)
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();

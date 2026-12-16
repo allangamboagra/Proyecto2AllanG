@@ -162,6 +162,54 @@ class LoanService
     }
 
     /**
+     * Indica si el equipo tiene solicitudes o préstamos activos. Impide su eliminación.
+     */
+    public function equipoTienePrestamosActivos(Equipment $equipo): bool
+    {
+        return DB::table('loan_items')
+            ->join('loans', 'loans.id', '=', 'loan_items.loan_id')
+            ->where('loan_items.equipment_id', $equipo->id)
+            ->whereIn('loans.status', self::ESTADOS_ACTIVOS)
+            ->exists();
+    }
+
+    /**
+     * Datos del formulario de solicitud: equipos disponibles, fechas permitidas y selección precargada.
+     *
+     * @return array{equipos: mixed, seleccion: list<int>, inicio: ?string, minimo: string, maximo: string}
+     */
+    public function datosFormulario(mixed $equipo, mixed $inicio): array
+    {
+        $hoy = Carbon::today();
+        $idEquipo = is_numeric($equipo) ? (int) $equipo : 0;
+        $maxAnticipacion = Setting::anticipacion();
+
+        return [
+            'equipos' => Equipment::with('category')
+                ->where('status', Equipment::DISPONIBLE)
+                ->orderBy('code')
+                ->get(),
+            'seleccion' => $idEquipo > 0 ? [$idEquipo] : [],
+            'inicio' => FechaService::valida($inicio)?->toDateString(),
+            'minimo' => $hoy->toDateString(),
+            'maximo' => $hoy->copy()->addDays($maxAnticipacion)->toDateString(),
+        ];
+    }
+
+    /**
+     * Estados a los que puede pasar un préstamo desde su estado actual.
+     *
+     * @return list<string>
+     */
+    public function siguientesEstados(Loan $prestamo): array
+    {
+        return array_keys(array_filter(
+            self::TRANSICIONES,
+            fn (array $origenes) => in_array($prestamo->status, $origenes, true),
+        ));
+    }
+
+    /**
      * Indica si el equipo ya tiene un préstamo activo que se cruza con las fechas.
      *
      * Dos rangos se cruzan cuando el inicio de uno es anterior al fin del otro

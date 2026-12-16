@@ -14,6 +14,14 @@ class Loan extends Model
     public const DEVUELTO = 'devuelto';
     public const CANCELADO = 'cancelado';
 
+    public const ESTADOS = [
+        self::SOLICITADO,
+        self::APROBADO,
+        self::ENTREGADO,
+        self::DEVUELTO,
+        self::CANCELADO,
+    ];
+
     /**
      * @var list<string>
      */
@@ -62,5 +70,10 @@ class Loan extends Model
         return $this->belongsToMany(Equipment::class, 'loan_items')
             ->withPivot('return_date')
             ->withCasts(['return_date' => 'date']);
+    }
+
+    public function scopeEstado($query, mixed $estado)
+    {
+        return $query->when(in_array($estado, self::ESTADOS, true), fn ($q) => $q->where('status', $estado));
     }
 }

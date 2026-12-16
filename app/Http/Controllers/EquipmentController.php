@@ -6,14 +6,17 @@ use App\Http\Middleware\PreferenciasCookie;
 use App\Http\Requests\EquipmentRequest;
 use App\Models\Category;
 use App\Models\Equipment;
-use App\Models\Loan;
+use App\Services\LoanService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class EquipmentController extends Controller
 {
+    public function __construct(private LoanService $prestamos)
+    {
+    }
+
     /**
      * Lista los equipos con búsqueda por código o nombre y paginación.
      */
@@ -23,14 +26,7 @@ class EquipmentController extends Controller
         $porPagina = PreferenciasCookie::porPagina($request);
 
         $equipos = Equipment::with('category')
-            ->when($buscar !== '', function ($consulta) use ($buscar) {
-                $patron = '%'.addcslashes($buscar, '%_\\').'%';
-
-                $consulta->where(function ($q) use ($patron) {
-                    $q->where('code', 'like', $patron)
-                        ->orWhere('name', 'like', $patron);
-                });
-            })
+            ->buscar($buscar)
             ->orderBy('code')
             ->paginate($porPagina)
             ->withQueryString();
@@ -95,13 +91,7 @@ class EquipmentController extends Controller
      */
     public function destroy(Equipment $equipment): RedirectResponse
     {
-        $prestamoActivo = DB::table('loan_items')
-            ->join('loans', 'loans.id', '=', 'loan_items.loan_id')
-            ->where('loan_items.equipment_id', $equipment->id)
-            ->whereIn('loans.status', [Loan::SOLICITADO, Loan::APROBADO, Loan::ENTREGADO])
-            ->exists();
-
-        if ($prestamoActivo) {
+        if ($this->prestamos->equipoTienePrestamosActivos($equipment)) {
             return back()->withErrors([
                 'equipo' => 'No se puede eliminar: el equipo tiene préstamos activos.',
             ]);

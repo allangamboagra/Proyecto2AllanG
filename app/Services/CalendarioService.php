@@ -30,7 +30,7 @@ class CalendarioService
         $domingo = $lunes->copy()->addDays(6);
 
         $hoy = Carbon::today();
-        $maxAnticipacion = (int) (Setting::find('anticipacion_max_dias')?->value ?? 30);
+        $maxAnticipacion = Setting::anticipacion();
         $ultimoDiaReservable = $hoy->copy()->addDays($maxAnticipacion);
 
         $dias = [];
@@ -59,6 +59,21 @@ class CalendarioService
         ])->all();
 
         return ['dias' => $dias, 'filas' => $filas];
+    }
+
+    /**
+     * Datos de la semana pedida: su lunes y la matriz de disponibilidad.
+     *
+     * @return array{semana: Carbon, calendario: array}
+     */
+    public function datosSemana(mixed $semanaPedida, ?int $categoriaId): array
+    {
+        $dia = FechaService::valida($semanaPedida) ?? Carbon::today();
+
+        return [
+            'semana' => $dia->copy()->startOfWeek(Carbon::MONDAY),
+            'calendario' => $this->semana($dia, $categoriaId),
+        ];
     }
 
     /**

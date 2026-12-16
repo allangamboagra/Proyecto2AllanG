@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UserRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\UsuarioService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+    public function __construct(private UsuarioService $usuarios)
+    {
+    }
+
     /**
      * Lista los usuarios con búsqueda por nombre o correo y paginación.
      */
@@ -19,13 +24,7 @@ class UserController extends Controller
         $buscar = trim((string) $request->query('buscar', ''));
 
         $usuarios = User::with('role')
-            ->when($buscar !== '', function ($consulta) use ($buscar) {
-                $patron = '%'.addcslashes($buscar, '%_\\').'%';
-
-                $consulta->where(function ($q) use ($patron) {
-                    $q->where('name', 'like', $patron)->orWhere('email', 'like', $patron);
-                });
-            })
+            ->buscar($buscar)
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
@@ -56,32 +55,19 @@ class UserController extends Controller
         ]);
     }
 
-    /**
-     * Si la contraseña viene vacía, se conserva la actual.
-     */
     public function update(UserRequest $request, User $user): RedirectResponse
     {
-        $datos = $request->validated();
-
-        if (empty($datos['password'])) {
-            unset($datos['password']);
-        }
-
-        $user->update($datos);
+        $this->usuarios->actualizar($user, $request->validated());
 
         return redirect()->route('usuarios.index')->with('ok', 'Usuario actualizado.');
     }
 
     /**
-     * Borrado lógico. Nadie puede eliminarse a sí mismo, igual que en el Proyecto 1.
+     * Borrado lógico. La regla de no eliminarse a uno mismo está en UsuarioService.
      */
     public function destroy(User $user): RedirectResponse
     {
-        if ($user->id === auth()->id()) {
-            return back()->withErrors(['usuario' => 'No puedes eliminar tu propio usuario.']);
-        }
-
-        $user->delete();
+        $this->usuarios->eliminar($user, auth()->id());
 
         return redirect()->route('usuarios.index')->with('ok', 'Usuario eliminado.');
     }

@@ -19,4 +19,13 @@ class Supplier extends Model
         'address',
         'description',
     ];
+
+    public function scopeBuscar($query, string $buscar)
+    {
+        $buscar = trim($buscar);
+
+        return $buscar === ''
+            ? $query
+            : $query->where('name', 'like', '%'.addcslashes($buscar, '%_\\').'%');
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
 use App\Services\AuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,27 +26,16 @@ class AuthController extends Controller
     /**
      * Valida las credenciales y, si son correctas, inicia la sesión.
      */
-    public function login(Request $request): RedirectResponse
+    public function login(LoginRequest $request): RedirectResponse
     {
-        $datos = $request->validate([
-            'email' => ['required', 'email', 'max:150'],
-            'password' => ['required', 'string'],
-        ], [
-            'email.required' => 'Escriba el correo y la contraseña.',
-            'email.email' => 'Escriba un correo válido.',
-            'password.required' => 'Escriba el correo y la contraseña.',
-        ]);
+        $datos = $request->validated();
 
         $resultado = $this->auth->intentar($datos['email'], $datos['password']);
 
         if ($resultado['estado'] !== 'ok') {
-            $mensaje = match ($resultado['estado']) {
-                'bloqueada' => 'La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente más tarde.',
-                'inactiva' => 'La cuenta está inactiva.',
-                default => 'Correo o contraseña incorrectos.',
-            };
-
-            return back()->withErrors(['email' => $mensaje])->onlyInput('email');
+            return back()
+                ->withErrors(['email' => $this->auth->mensajeFallo($resultado['estado'])])
+                ->onlyInput('email');
         }
 
         Auth::login($resultado['usuario']);

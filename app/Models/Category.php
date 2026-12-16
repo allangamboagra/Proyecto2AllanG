@@ -25,4 +25,13 @@ class Category extends Model
     {
         return $this->hasMany(Equipment::class);
     }
+
+    public function scopeBuscar($query, string $buscar)
+    {
+        $buscar = trim($buscar);
+
+        return $buscar === ''
+            ? $query
+            : $query->where('name', 'like', '%'.addcslashes($buscar, '%_\\').'%');
+    }
 }

@@ -60,4 +60,24 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class);
     }
+
+    public function scopeBuscar($query, string $buscar)
+    {
+        $buscar = trim($buscar);
+
+        if ($buscar === '') {
+            return $query;
+        }
+
+        $patron = '%'.addcslashes($buscar, '%_\\').'%';
+
+        return $query->where(function ($q) use ($patron) {
+            $q->where('name', 'like', $patron)->orWhere('email', 'like', $patron);
+        });
+    }
+
+    public function tieneRol(string $rol): bool
+    {
+        return $this->role?->name === $rol;
+    }
 }
